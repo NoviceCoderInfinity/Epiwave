@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Epiwave: epidemic sandbox</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">Epiwave</span>
+        <span class="tagline">Epidemic spread sandbox</span>
+      </div>
+      <div class="time-controls">
+        <button id="play" class="btn primary" title="Play / pause (Space)">▶ Play</button>
+        <div class="segmented" id="speed" role="group" aria-label="Simulation speed">
+          <button data-speed="1">1×</button>
+          <button data-speed="5" class="active">5×</button>
+          <button data-speed="20">20×</button>
+          <button data-speed="60">60×</button>
+        </div>
+        <div class="day-display"><span>Day</span> <strong id="day">0</strong> <span id="date" class="date"></span></div>
+        <button id="reset" class="btn" title="Restart on the same map">Restart</button>
+        <button id="new-map" class="btn" title="Generate a new world">New map</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="map-panel">
+        <div class="toolbar">
+          <div class="segmented tools" id="tools" role="group" aria-label="Map tool">
+            <button data-tool="seed" class="active" title="Click to infect people at a location (1)">✚ Seed infection</button>
+            <button data-tool="lockdown" title="Drag to paint a lockdown (2)">▦ Lockdown brush</button>
+            <button data-tool="lift" title="Drag to lift a lockdown (3)">◌ Lift lockdown</button>
+            <button data-tool="airport" title="Click an airport to control its traffic (4)">✈ Airports</button>
+          </div>
+          <label class="brush" id="brush-wrap">
+            Brush
+            <input id="brush" type="range" min="2" max="30" value="10" />
+          </label>
+        </div>
+
+        <div class="map-wrap">
+          <canvas id="map"></canvas>
+          <div id="banner" class="banner"></div>
+          <div id="inspector" class="inspector" hidden>
+            <div class="inspector-head">
+              <div>
+                <div class="inspector-title" id="insp-name"></div>
+                <div class="muted small" id="insp-sub"></div>
+              </div>
+              <button class="icon-btn" id="insp-close" title="Close (Esc)" aria-label="Close airport panel">✕</button>
+            </div>
+            <div class="inspector-stats" id="insp-stats"></div>
+            <div id="insp-controls"></div>
+            <table class="routes">
+              <thead><tr><th>Route to</th><th>Travellers/day</th><th>Infected arriving/day</th></tr></thead>
+              <tbody id="insp-routes"></tbody>
+            </table>
+          </div>
+          <div class="layer-picker">
+            <div class="segmented small" id="layers" role="group" aria-label="Map layer"></div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+        <div id="hover-info" class="hover-info">&nbsp;</div>
+
+        <div class="charts">
+          <div class="card">
+            <h3>Population by state</h3>
+            <canvas id="chart-stack" class="chart"></canvas>
+            <div class="series-legend" id="series-legend"></div>
+          </div>
+          <div class="card">
+            <h3>Daily new infections and deaths</h3>
+            <canvas id="chart-daily" class="chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="card">
+          <div class="stats" id="stats"></div>
+        </div>
+
+        <div class="card">
+          <h3>Disease</h3>
+          <select id="preset"></select>
+          <p class="muted" id="preset-desc"></p>
+          <div id="disease-sliders"></div>
+        </div>
+
+        <div class="card">
+          <h3>World and movement</h3>
+          <label class="field">
+            <span>Outbreak starts in</span>
+            <select id="start-month"></select>
+          </label>
+          <div id="movement-sliders"></div>
+        </div>
+
+        <div class="card">
+          <h3>Interventions</h3>
+          <div id="interventions"></div>
+          <div class="vaccine">
+            <div class="vaccine-head">
+              <span>Vaccine research</span>
+              <span id="vaccine-status" class="muted">not started</span>
+            </div>
+            <div class="progress"><div id="vaccine-bar"></div></div>
+          </div>
+          <div class="button-row">
+            <button id="close-airports" class="btn">Close all airports</button>
+            <button id="clear-lockdowns" class="btn">Lift all lockdowns</button>
+          </div>
+        </div>
+
+        <div class="card log-card">
+          <h3>Event log</h3>
+          <ol id="log" class="log"></ol>
+        </div>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
