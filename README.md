@@ -23,17 +23,21 @@ npm run build    # type-check and production build into dist/
 
 ## How to play
 
-| Control | What it does |
+Pick a pathogen on the start screen, click land to release it, and press play. The map fills
+the screen and the controls float over it:
+
+| Where | What it does |
 |---|---|
-| **✚ Seed infection** (1) | Click land to infect 20 people there. Add as many outbreaks as you like. |
-| **▦ Lockdown brush** (2) | Drag to lock down an area: less transmission and movement. |
-| **◌ Lift lockdown** (3) | Drag to remove lockdowns. |
-| **✈ Airports** (4) | Click an airport to open its panel: set its traffic (0–3×), close it, screen arrivals, and see infected arrivals per route. Esc closes the panel. |
-| **Space** | Play or pause. Speeds run from 1× to 60× (simulated days per second). |
-| **Layers** | Infected, deaths, immune, susceptible, population. |
-| **Disease panel** | Presets (flu, COVID, measles, Ebola, Pathogen X) or custom R₀, incubation, infectious period, fatality, hospitalisation, immunity, how much sick people travel, share of silent carriers, and seasonal swing. |
-| **World and movement** | Start month (seasons are opposite in the north and south of the map), local movement (diffusion D), and overall air travel volume. |
-| **Interventions** | Masks, testing and isolation (limited capacity), field hospitals, vaccine research and deployment. Each costs money, and restrictions erode public compliance over time. |
+| **Top left: world health** | Share of people alive and not infected, plus infected, deaths, immunity, hospital load, money spent and public morale. |
+| **Top centre: time** | Play or pause (Space), speed from 1× to 60× simulated days per second, date, restart. |
+| **Top right: modes** (keys 1–4) | **Infect**: click land to infect 20 people. **Lockdown**: drag to paint a lockdown, which cuts transmission and movement. **Lift**: drag to remove lockdowns. **Airports**: click an airport to set its traffic (0–3×), close it, screen arrivals, and see infected arrivals per route. |
+| **Settings** (S) | Disease presets and every disease parameter, start month, local movement and air travel volume, a new world, and a how-to-play page. |
+| **Bottom centre: ability bar** | Masks, testing and isolation (limited capacity), field hospitals, vaccine research and rollout, grounding all flights, lifting all lockdowns. Each slot shows its daily cost; hover for details. |
+| **Bottom left: layers** | Infected, deaths, immune, susceptible, population. |
+| **Bottom right: report** (R) | Population and daily-case charts and the full event log. Events also pop up as notifications. |
+
+Every intervention costs money, and restrictions wear down public morale over time. Esc closes
+any open panel.
 
 Disease presets use rounded, illustrative numbers for gameplay. They are not epidemiological
 estimates.

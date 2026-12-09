@@ -52,14 +52,22 @@ export function createSlider(parent: HTMLElement, spec: SliderSpec): SliderHandl
     input.step = String(spec.step ?? 1);
   }
 
+  // The track is painted up to the thumb via --fill (WebKit has no native progress part).
+  const paintFill = () => {
+    const lo = Number(input.min);
+    const hi = Number(input.max);
+    input.style.setProperty('--fill', `${((Number(input.value) - lo) / (hi - lo)) * 100}%`);
+  };
   const set = (v: number) => {
     input.value = String(toRaw(v));
     out.textContent = spec.format(v);
+    paintFill();
   };
   set(spec.value);
   input.addEventListener('input', () => {
     const v = toValue(Number(input.value));
     out.textContent = spec.format(v);
+    paintFill();
     spec.onInput(v);
   });
 

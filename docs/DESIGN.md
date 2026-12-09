@@ -141,7 +141,8 @@ src/sim/disease.ts      disease parameters and presets
 src/sim/model.ts        Simulation: state, sub-stepping, interventions, events
 src/render/mapRenderer  grid → ImageData, plus routes, airports and cursor overlays
 src/render/charts.ts    stacked compartment chart, daily infections and deaths chart
-src/main.ts             UI wiring and the main loop
+src/ui/icons.ts         inline SVG icon set
+src/main.ts             UI wiring (HUD, modes, dock, drawer, panels) and the main loop
 tests/model.test.ts     conservation, positivity, R₀ < 1 extinction, travel, interventions
 ```
 

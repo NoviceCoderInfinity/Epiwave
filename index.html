@@ -6,120 +6,198 @@
     <title>Epiwave: epidemic sandbox</title>
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand">
-        <span class="logo">Epiwave</span>
-        <span class="tagline">Epidemic spread sandbox</span>
-      </div>
-      <div class="time-controls">
-        <button id="play" class="btn primary" title="Play / pause (Space)">▶ Play</button>
-        <div class="segmented" id="speed" role="group" aria-label="Simulation speed">
+    <main class="game" id="game">
+      <canvas id="map" aria-label="World map"></canvas>
+
+      <!-- Top left: unit frame -->
+      <section class="hud" id="hud" aria-label="World status">
+        <div class="unit">
+          <div class="portrait" id="portrait" title="World health">
+            <div class="portrait-core" id="portrait-core"></div>
+            <div class="portrait-badge" id="portrait-badge">100%</div>
+          </div>
+          <div class="unit-main panel">
+            <div class="unit-name">
+              <span class="logo">Epiwave</span>
+              <span class="pathogen" id="hud-pathogen"></span>
+            </div>
+            <div class="bar hp" id="hpbar" title="Health: people alive and not infected">
+              <div class="bar-ghost"></div>
+              <div class="bar-fill"></div>
+              <div class="bar-ticks"></div>
+              <div class="bar-text"><span>Health</span><strong id="health-pct">100%</strong></div>
+            </div>
+            <div class="bar threat" id="infbar" title="Infected right now (log scale, like the map)">
+              <div class="bar-fill"></div>
+              <div class="bar-text"><span>Infected</span><strong id="inf-count">0</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="chips" id="hud-stats"></div>
+      </section>
+
+      <!-- Top centre: time -->
+      <div class="timebar panel pill" role="group" aria-label="Time controls">
+        <button id="play" class="play-btn" title="Play / pause (Space)"></button>
+        <div class="speeds" id="speed" role="group" aria-label="Simulation speed">
           <button data-speed="1">1×</button>
           <button data-speed="5" class="active">5×</button>
           <button data-speed="20">20×</button>
           <button data-speed="60">60×</button>
         </div>
-        <div class="day-display"><span>Day</span> <strong id="day">0</strong> <span id="date" class="date"></span></div>
-        <button id="reset" class="btn" title="Restart on the same map">Restart</button>
-        <button id="new-map" class="btn" title="Generate a new world">New map</button>
+        <div class="clock" title="Simulated days since the outbreak began">
+          <span class="clock-day">Day <strong id="day">0</strong></span>
+          <span class="date" id="date"></span>
+        </div>
+        <button id="reset" class="icon-btn" title="Restart on the same map" aria-label="Restart"></button>
       </div>
-    </header>
+      <div id="banner" class="banner"></div>
 
-    <main class="layout">
-      <section class="map-panel">
-        <div class="toolbar">
-          <div class="segmented tools" id="tools" role="group" aria-label="Map tool">
-            <button data-tool="seed" class="active" title="Click to infect people at a location (1)">✚ Seed infection</button>
-            <button data-tool="lockdown" title="Drag to paint a lockdown (2)">▦ Lockdown brush</button>
-            <button data-tool="lift" title="Drag to lift a lockdown (3)">◌ Lift lockdown</button>
-            <button data-tool="airport" title="Click an airport to control its traffic (4)">✈ Airports</button>
-          </div>
-          <label class="brush" id="brush-wrap">
-            Brush
-            <input id="brush" type="range" min="2" max="30" value="10" />
-          </label>
+      <!-- Top right: modes, resources, settings -->
+      <div class="topright">
+        <div class="topright-row">
+          <nav class="modes pill" id="tools" aria-label="Map tool">
+            <span class="mode-indicator" id="mode-indicator"></span>
+            <button data-tool="seed" title="Click the map to start an outbreak (1)"><span class="mi"></span><span>Infect</span></button>
+            <button data-tool="lockdown" title="Drag to paint a lockdown (2)"><span class="mi"></span><span>Lockdown</span></button>
+            <button data-tool="lift" title="Drag to lift a lockdown (3)"><span class="mi"></span><span>Lift</span></button>
+            <button data-tool="airport" title="Click an airport to control its traffic (4)"><span class="mi"></span><span>Airports</span></button>
+          </nav>
+          <button id="open-settings" class="round-btn" title="Pathogen and world settings (S)" aria-label="Settings"></button>
         </div>
+        <div class="resources" id="resources"></div>
+        <label class="brush panel pill" id="brush-wrap">
+          <span>Brush</span>
+          <input id="brush" type="range" min="2" max="30" value="10" />
+        </label>
+      </div>
 
-        <div class="map-wrap">
-          <canvas id="map"></canvas>
-          <div id="banner" class="banner"></div>
-          <div id="inspector" class="inspector" hidden>
-            <div class="inspector-head">
-              <div>
-                <div class="inspector-title" id="insp-name"></div>
-                <div class="muted small" id="insp-sub"></div>
-              </div>
-              <button class="icon-btn" id="insp-close" title="Close (Esc)" aria-label="Close airport panel">✕</button>
-            </div>
-            <div class="inspector-stats" id="insp-stats"></div>
-            <div id="insp-controls"></div>
-            <table class="routes">
-              <thead><tr><th>Route to</th><th>Travellers/day</th><th>Infected arriving/day</th></tr></thead>
-              <tbody id="insp-routes"></tbody>
-            </table>
-          </div>
-          <div class="layer-picker">
-            <div class="segmented small" id="layers" role="group" aria-label="Map layer"></div>
-            <div class="legend" id="legend"></div>
-          </div>
-        </div>
-        <div id="hover-info" class="hover-info">&nbsp;</div>
+      <!-- Bottom left: layers -->
+      <div class="layer-picker">
+        <div class="legend panel" id="legend"></div>
+        <div class="layers panel pill" id="layers" role="group" aria-label="Map layer"></div>
+      </div>
 
-        <div class="charts">
-          <div class="card">
-            <h3>Population by state</h3>
+      <!-- Bottom centre: interventions -->
+      <div class="dock panel" id="dock" role="toolbar" aria-label="Interventions"></div>
+
+      <!-- Bottom right: events + report -->
+      <div class="bottomright">
+        <ol class="toasts" id="toasts" aria-live="polite"></ol>
+        <section class="stats-panel panel" id="stats-panel" hidden>
+          <div class="panel-head">
+            <h3>Outbreak report</h3>
+            <button class="icon-btn" id="close-stats" aria-label="Close report"></button>
+          </div>
+          <div class="panel-body">
+            <div class="chart-title">Population by state</div>
             <canvas id="chart-stack" class="chart"></canvas>
             <div class="series-legend" id="series-legend"></div>
-          </div>
-          <div class="card">
-            <h3>Daily new infections and deaths</h3>
+            <div class="chart-title">Daily new infections and deaths</div>
             <canvas id="chart-daily" class="chart"></canvas>
+            <div class="chart-title">Event log</div>
+            <ol id="log" class="log"></ol>
           </div>
-        </div>
-      </section>
+        </section>
+        <button id="open-stats" class="round-btn" title="Outbreak report: charts and event log (R)" aria-label="Outbreak report"></button>
+      </div>
 
-      <aside class="side-panel">
-        <div class="card">
-          <div class="stats" id="stats"></div>
-        </div>
+      <div id="tip" class="tip" hidden></div>
 
-        <div class="card">
-          <h3>Disease</h3>
-          <select id="preset"></select>
-          <p class="muted" id="preset-desc"></p>
-          <div id="disease-sliders"></div>
+      <!-- Airport panel -->
+      <div id="inspector" class="inspector panel" hidden>
+        <div class="panel-head">
+          <div>
+            <div class="inspector-title" id="insp-name"></div>
+            <div class="muted small" id="insp-sub"></div>
+          </div>
+          <button class="icon-btn" id="insp-close" title="Close (Esc)" aria-label="Close airport panel"></button>
         </div>
-
-        <div class="card">
-          <h3>World and movement</h3>
-          <label class="field">
-            <span>Outbreak starts in</span>
-            <select id="start-month"></select>
-          </label>
-          <div id="movement-sliders"></div>
+        <div class="panel-body">
+          <div class="inspector-stats" id="insp-stats"></div>
+          <div id="insp-controls"></div>
+          <table class="routes">
+            <thead><tr><th>Route to</th><th>Travellers/day</th><th>Infected arriving/day</th></tr></thead>
+            <tbody id="insp-routes"></tbody>
+          </table>
         </div>
+      </div>
 
-        <div class="card">
-          <h3>Interventions</h3>
-          <div id="interventions"></div>
-          <div class="vaccine">
-            <div class="vaccine-head">
-              <span>Vaccine research</span>
-              <span id="vaccine-status" class="muted">not started</span>
+      <!-- Settings drawer -->
+      <div class="scrim" id="scrim" hidden></div>
+      <aside class="drawer panel" id="settings" aria-label="Settings" aria-hidden="true">
+        <div class="panel-head">
+          <div class="drawer-tabs" id="drawer-tabs" role="tablist">
+            <button data-tab="pathogen" class="active" role="tab">Pathogen</button>
+            <button data-tab="world" role="tab">World</button>
+            <button data-tab="help" role="tab">How to play</button>
+          </div>
+          <button class="icon-btn" id="close-settings" title="Close (Esc)" aria-label="Close settings"></button>
+        </div>
+        <div class="drawer-body">
+          <section data-pane="pathogen">
+            <div class="preset-grid compact" id="preset-grid"></div>
+            <p class="muted" id="preset-desc"></p>
+            <div id="disease-sliders"></div>
+          </section>
+          <section data-pane="world" hidden>
+            <label class="field">
+              <span>Outbreak starts in</span>
+              <select id="start-month"></select>
+            </label>
+            <div id="movement-sliders"></div>
+            <div class="button-row">
+              <button id="restart-2" class="btn"></button>
+              <button id="new-map" class="btn"></button>
             </div>
-            <div class="progress"><div id="vaccine-bar"></div></div>
-          </div>
-          <div class="button-row">
-            <button id="close-airports" class="btn">Close all airports</button>
-            <button id="clear-lockdowns" class="btn">Lift all lockdowns</button>
-          </div>
-        </div>
-
-        <div class="card log-card">
-          <h3>Event log</h3>
-          <ol id="log" class="log"></ol>
+          </section>
+          <section data-pane="help" hidden>
+            <div id="help"></div>
+          </section>
         </div>
       </aside>
+
+      <div class="splash" id="splash" aria-live="assertive"></div>
+
+      <!-- Start screen -->
+      <div class="intro" id="intro">
+        <div class="pattern"></div>
+        <div class="intro-inner select">
+          <header class="select-head">
+            <div class="intro-logo small"><span>Epi</span><span>wave</span></div>
+            <div class="ribbon">Choose your pathogen</div>
+          </header>
+          <div class="wheel" id="wheel">
+            
+            <div class="wheel-track" id="roster" role="listbox" aria-label="Pathogens"></div>
+            <div class="wheel-nav">
+              <button class="wheel-arrow" id="wheel-prev" aria-label="Previous pathogen"></button>
+              <div class="wheel-dots" id="wheel-dots"></div>
+              <button class="wheel-arrow" id="wheel-next" aria-label="Next pathogen"></button>
+            </div>
+          </div>
+          <div class="hero" id="hero">
+            <div class="hero-id">
+              <div class="hero-tag" id="hero-tag"></div>
+              <div class="hero-name" id="hero-name"></div>
+              <p class="hero-desc" id="hero-desc"></p>
+            </div>
+            <div class="hero-stats" id="hero-stats"></div>
+            <button class="cta" id="hero-go">Release</button>
+          </div>
+          <p class="intro-foot">Release it, then click anywhere on land. Fine-tune every property later in <span class="kbd" id="intro-gear"></span> Settings</p>
+        </div>
+      </div>
+      <!-- Loading screen -->
+      <div class="loader" id="loader">
+        <div class="pattern"></div>
+        <div class="loader-inner">
+          <div class="loader-logo"><span>Epi</span><span>wave</span></div>
+          <div class="loader-tag">Outbreak strategy</div>
+          <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div><span id="loader-text">Loading…</span></div>
+          <div class="loader-tip" id="loader-tip"></div>
+        </div>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

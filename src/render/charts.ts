@@ -2,13 +2,13 @@ import type { DayStats } from '../sim/model';
 import { formatCount } from '../ui/format';
 
 export const SERIES = [
-  { key: 'D', label: 'Dead', color: '#a78bfa' },
-  { key: 'I', label: 'Infectious', color: '#ef4444' },
-  { key: 'A', label: 'Silent carriers', color: '#f472b6' },
-  { key: 'E', label: 'Exposed', color: '#f59e0b' },
-  { key: 'R', label: 'Recovered', color: '#38bdf8' },
-  { key: 'V', label: 'Vaccinated', color: '#34d399' },
-  { key: 'S', label: 'Susceptible', color: '#334155' },
+  { key: 'D', label: 'Dead', color: '#a43dff' },
+  { key: 'I', label: 'Infectious', color: '#f0142f' },
+  { key: 'A', label: 'Silent carriers', color: '#ff4fa3' },
+  { key: 'E', label: 'Exposed', color: '#ffb400' },
+  { key: 'R', label: 'Recovered', color: '#22b8ff' },
+  { key: 'V', label: 'Vaccinated', color: '#2ee07a' },
+  { key: 'S', label: 'Susceptible', color: '#1d4a63' },
 ] as const;
 
 const AXIS = 'rgba(148,163,184,0.75)';
@@ -113,7 +113,7 @@ export function drawDailyChart(canvas: HTMLCanvasElement, history: DayStats[]): 
   for (let k = 0; k < n; k++) ctx.lineTo(X(k), Y(history[k].newInfections, maxInf));
   ctx.lineTo(X(n - 1), Y(0, maxInf));
   ctx.closePath();
-  ctx.fillStyle = 'rgba(249,115,22,0.35)';
+  ctx.fillStyle = 'rgba(255,122,26,0.35)';
   ctx.fill();
   ctx.beginPath();
   for (let k = 0; k < n; k++) {
@@ -121,7 +121,7 @@ export function drawDailyChart(canvas: HTMLCanvasElement, history: DayStats[]): 
     if (k === 0) ctx.moveTo(X(k), y);
     else ctx.lineTo(X(k), y);
   }
-  ctx.strokeStyle = '#f97316';
+  ctx.strokeStyle = '#ff7a1a';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -131,17 +131,17 @@ export function drawDailyChart(canvas: HTMLCanvasElement, history: DayStats[]): 
     if (k === 0) ctx.moveTo(X(k), y);
     else ctx.lineTo(X(k), y);
   }
-  ctx.strokeStyle = '#a78bfa';
+  ctx.strokeStyle = '#b45cff';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
   ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#fb923c';
+  ctx.fillStyle = '#ff9a3d';
   ctx.fillText(`infections, peak ${formatCount(maxInf)}/day`, pad.l, 2);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#c4b5fd';
+  ctx.fillStyle = '#d0a3ff';
   ctx.fillText(`deaths, peak ${formatCount(maxDead)}/day`, w - pad.r, 2);
   ctx.fillStyle = AXIS;
   ctx.textAlign = 'left';

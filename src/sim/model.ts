@@ -239,6 +239,9 @@ export class Simulation {
     return true;
   }
 
+  /** Bumped whenever the lockdown map changes, so renderers can cache derived shapes. */
+  lockdownVersion = 0;
+
   paintLockdown(cx: number, cy: number, radius: number, value: number): void {
     const w = this.world;
     const r = Math.ceil(radius);
@@ -252,10 +255,12 @@ export class Simulation {
         if (w.land[cell]) this.policy.lockdown[cell] = value;
       }
     }
+    this.lockdownVersion++;
   }
 
   clearLockdowns(): void {
     this.policy.lockdown.fill(0);
+    this.lockdownVersion++;
   }
 
   private hubName(id: number): string {
